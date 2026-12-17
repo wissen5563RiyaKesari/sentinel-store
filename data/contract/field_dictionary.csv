@@ -1,0 +1,38 @@
+block,field,type,meaning,required (Y/N/C=conditional)
+header,modelCode,string,"Data model: M-SIGN, M-ALERT, M-BREACH",Y
+header,workflowCode,string,Workflow routed to,Y
+header,sourceSystem,string,Publishing system,Y
+header,messageId,string(100),Delivery id; unique per message; used for idempotency,Y
+header,generatedAt,date-time,When the source built the message,Y
+header,businessDate,date,Business date of the batch,Y
+header,contractVersion,string,Contract version; 1.0,Y
+header,recordCount,integer,Number of records,Y
+common,eventKey,string(64),"Business key of the event, stable across versions; Kafka message key",Y
+common,action,enum,"CREATE, UPDATE or CLOSE",Y
+common,eventDate,date,Business date of the event,Y
+common,status,string(50),Source status,Y
+common,priority,enum,"Low, Medium, High, Critical",N
+common,lastModified,date-time,Version ordering; newer wins,Y
+common,comments,string(1000),Free text,N
+M-SIGN,controlType,enum,"SIGN_OFF (PNL), CANCEL or AMEND (TRADE_AMEND)",Y
+M-SIGN,bookOrGroup,string(50),Sign-off group or portfolio,Y
+M-SIGN,businessLine,enum,"RATES, FX, EQUITY, CREDIT, COMMODITIES",Y
+M-SIGN,ownerUid,uid,Accountable person; must exist in the directory,Y
+M-SIGN,ownerName,string(200),Display name,Y
+M-SIGN,region,enum,"EMEA, AMER, APAC",Y
+M-SIGN,notionalEur,number,Impact in EUR; required for CANCEL/AMEND,C
+M-SIGN,currency,ISO 4217,Trade currency,N
+M-ALERT,alertType,enum,"COMMS, TRADE, CONDUCT",Y
+M-ALERT,subjectIds,uid[],People the alert is about; at least one,Y
+M-ALERT,escalatedTo,string(50),Never HR,Y
+M-ALERT,reviewerUid,uid,Reviewer; must exist in the directory,Y
+M-ALERT,policyCode,POL-nnn,Policy breached,Y
+M-BREACH,deskFamily,enum,"RATES, EQUITY, CREDIT",Y
+M-BREACH,breachType,enum,"NOTIONAL, VAR, TENOR, COUNTERPARTY",Y
+M-BREACH,bookCode,string(20),Book,Y
+M-BREACH,breachValue,number,Measured exposure,Y
+M-BREACH,limitValue,number,Limit,Y
+M-BREACH,strategyOwnerUid,uid,Owner; must exist in the directory,Y
+M-BREACH,isTechnical,boolean,Technical breach flag; protected after creation,Y
+M-BREACH,currency,ISO 4217,Required for RATES,C
+extra,*,object,"Free-form source extras (tradeRef, hodName, channel, context.limits[])",N

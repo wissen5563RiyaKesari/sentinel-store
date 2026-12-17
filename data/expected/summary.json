@@ -1,0 +1,29 @@
+{
+  "messages": {
+    "sentinel.feed.sign": 29,
+    "sentinel.feed.alert": 18,
+    "sentinel.feed.breach": 13
+  },
+  "records_in_feed": 1257,
+  "initial_outcomes": {
+    "REJECT_VALIDATION": 25,
+    "ACCEPTED_CREATE": 619,
+    "REFERENTIAL_WAIT": 6,
+    "ACCEPTED_UPDATE": 265,
+    "ACCEPTED_CLOSE": 281,
+    "DUPLICATE_DELIVERY_IGNORED": 1,
+    "STALE_IGNORED": 1,
+    "REJECT_BUSINESS_RULE": 2,
+    "CREATE_EXISTING_IGNORED": 1,
+    "REJECT_ENVELOPE": 4
+  },
+  "hospital_cases": 37,
+  "hospital_actions": {
+    "EDIT_THEN_REPLAY": 20,
+    "LOAD_LATE_USERS_THEN_REPLAY": 6,
+    "DISCARD_WITH_REASON": 11
+  },
+  "workflows_open_or_closed_initial": 619,
+  "workflows_after_hospital": 645,
+  "dual_run_differences_initial": 27
+}

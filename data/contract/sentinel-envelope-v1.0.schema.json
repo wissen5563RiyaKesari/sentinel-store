@@ -1,0 +1,296 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "sentinel-envelope-v1.0",
+  "title": "Sentinel feed envelope, contract v1.0",
+  "type": "object",
+  "required": [
+    "header",
+    "records"
+  ],
+  "additionalProperties": false,
+  "properties": {
+    "header": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "modelCode",
+        "workflowCode",
+        "sourceSystem",
+        "messageId",
+        "generatedAt",
+        "businessDate",
+        "contractVersion",
+        "recordCount"
+      ],
+      "properties": {
+        "modelCode": {
+          "enum": [
+            "M-SIGN",
+            "M-ALERT",
+            "M-BREACH"
+          ]
+        },
+        "workflowCode": {
+          "enum": [
+            "PNL_SIGNOFF",
+            "TRADE_AMEND",
+            "COMMS_ALERT",
+            "MANDATE_BREACH"
+          ]
+        },
+        "sourceSystem": {
+          "enum": [
+            "LEDGERONE",
+            "TRADEFIX",
+            "WATCHTOWER",
+            "LIMITGUARD"
+          ]
+        },
+        "messageId": {
+          "type": "string",
+          "maxLength": 100
+        },
+        "generatedAt": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "businessDate": {
+          "type": "string",
+          "format": "date"
+        },
+        "contractVersion": {
+          "const": "1.0"
+        },
+        "recordCount": {
+          "type": "integer",
+          "minimum": 1
+        }
+      }
+    },
+    "records": {
+      "type": "array",
+      "minItems": 1,
+      "items": {
+        "$ref": "#/$defs/record"
+      }
+    }
+  },
+  "$defs": {
+    "common": {
+      "type": "object",
+      "required": [
+        "eventKey",
+        "action",
+        "eventDate",
+        "status",
+        "lastModified"
+      ],
+      "properties": {
+        "eventKey": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 64
+        },
+        "action": {
+          "enum": [
+            "CREATE",
+            "UPDATE",
+            "CLOSE"
+          ]
+        },
+        "eventDate": {
+          "type": "string",
+          "format": "date"
+        },
+        "status": {
+          "type": "string",
+          "maxLength": 50
+        },
+        "priority": {
+          "enum": [
+            "Low",
+            "Medium",
+            "High",
+            "Critical"
+          ]
+        },
+        "lastModified": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "comments": {
+          "type": "string",
+          "maxLength": 1000
+        }
+      }
+    },
+    "sign": {
+      "type": "object",
+      "required": [
+        "controlType",
+        "bookOrGroup",
+        "businessLine",
+        "ownerUid",
+        "ownerName",
+        "region"
+      ],
+      "properties": {
+        "controlType": {
+          "enum": [
+            "SIGN_OFF",
+            "CANCEL",
+            "AMEND"
+          ]
+        },
+        "bookOrGroup": {
+          "type": "string",
+          "maxLength": 50
+        },
+        "businessLine": {
+          "enum": [
+            "RATES",
+            "FX",
+            "EQUITY",
+            "CREDIT",
+            "COMMODITIES"
+          ]
+        },
+        "ownerUid": {
+          "type": "string",
+          "pattern": "^u[0-9]{5}$"
+        },
+        "ownerName": {
+          "type": "string",
+          "maxLength": 200
+        },
+        "region": {
+          "enum": [
+            "EMEA",
+            "AMER",
+            "APAC"
+          ]
+        },
+        "notionalEur": {
+          "type": "number"
+        },
+        "currency": {
+          "type": "string",
+          "pattern": "^[A-Z]{3}$"
+        }
+      }
+    },
+    "alert": {
+      "type": "object",
+      "required": [
+        "alertType",
+        "subjectIds",
+        "escalatedTo",
+        "reviewerUid",
+        "policyCode"
+      ],
+      "properties": {
+        "alertType": {
+          "enum": [
+            "COMMS",
+            "TRADE",
+            "CONDUCT"
+          ]
+        },
+        "subjectIds": {
+          "type": "array",
+          "minItems": 1,
+          "items": {
+            "type": "string",
+            "pattern": "^u[0-9]{5}$"
+          }
+        },
+        "escalatedTo": {
+          "type": "string",
+          "maxLength": 50
+        },
+        "reviewerUid": {
+          "type": "string",
+          "pattern": "^u[0-9]{5}$"
+        },
+        "policyCode": {
+          "type": "string",
+          "pattern": "^POL-[0-9]{3}$"
+        }
+      }
+    },
+    "breach": {
+      "type": "object",
+      "required": [
+        "deskFamily",
+        "breachType",
+        "bookCode",
+        "breachValue",
+        "limitValue",
+        "strategyOwnerUid",
+        "isTechnical"
+      ],
+      "properties": {
+        "deskFamily": {
+          "enum": [
+            "RATES",
+            "EQUITY",
+            "CREDIT"
+          ]
+        },
+        "breachType": {
+          "enum": [
+            "NOTIONAL",
+            "VAR",
+            "TENOR",
+            "COUNTERPARTY"
+          ]
+        },
+        "bookCode": {
+          "type": "string",
+          "maxLength": 20
+        },
+        "breachValue": {
+          "type": "number"
+        },
+        "limitValue": {
+          "type": "number"
+        },
+        "strategyOwnerUid": {
+          "type": "string",
+          "pattern": "^u[0-9]{5}$"
+        },
+        "isTechnical": {
+          "type": "boolean"
+        },
+        "currency": {
+          "type": "string",
+          "pattern": "^[A-Z]{3}$"
+        }
+      }
+    },
+    "record": {
+      "type": "object",
+      "required": [
+        "common",
+        "mandatory"
+      ],
+      "properties": {
+        "common": {
+          "$ref": "#/$defs/common"
+        },
+        "mandatory": {
+          "type": "object"
+        },
+        "extra": {
+          "type": "object"
+        }
+      }
+    }
+  },
+  "x-model-mandatory": {
+    "M-SIGN": "#/$defs/sign",
+    "M-ALERT": "#/$defs/alert",
+    "M-BREACH": "#/$defs/breach"
+  },
+  "x-note": "Apply the mandatory block named by header.modelCode to every record. Business rules (RULE_*) and referential checks are not expressible in JSON Schema; see validation_rules.csv."
+}

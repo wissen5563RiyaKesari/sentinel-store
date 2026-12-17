@@ -1,0 +1,20 @@
+spring:
+  datasource:
+    url: ${SENTINEL_STORE_DB_URL}
+    username: ${SENTINEL_STORE_DB_USERNAME:}
+    password: ${SENTINEL_STORE_DB_PASSWORD:}
+    hikari:
+      maximum-pool-size: ${SENTINEL_STORE_POOL_SIZE:4}
+      connection-timeout: ${SENTINEL_STORE_CONNECTION_TIMEOUT_MS:30000}
+  liquibase:
+    change-log: classpath:db/changelog/db.changelog-master.xml
+  jdbc:
+    template:
+      query-timeout: ${SENTINEL_STORE_QUERY_TIMEOUT_SECONDS:30}
+sentinel:
+  store:
+    archive-root: ${SENTINEL_STORE_ARCHIVE_ROOT:./archive}
+    export-schema: ${SENTINEL_STORE_EXPORT_SCHEMA:public}
+    directory:
+      batch-size: ${SENTINEL_STORE_DIRECTORY_BATCH_SIZE:250}
+      oracle-unique-conflict-retries: ${SENTINEL_STORE_ORACLE_UNIQUE_CONFLICT_RETRIES:2}

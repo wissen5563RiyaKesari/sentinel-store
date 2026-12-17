@@ -1,0 +1,16 @@
+/target/
+/archive/
+/.idea/
+/.vscode/
+*.iml
+
+# Environment and secrets
+.env
+.env.*
+!.env.example
+*.pem
+*.key
+
+# Local configuration
+application-local.yml
+application-local.yaml

@@ -1,0 +1,65 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<databaseChangeLog xmlns="http://www.liquibase.org/xml/ns/dbchangelog"
+                   xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+                   xsi:schemaLocation="http://www.liquibase.org/xml/ns/dbchangelog http://www.liquibase.org/xml/ns/dbchangelog/dbchangelog-4.26.xsd">
+  <changeSet id="007-export-views-postgresql" author="sentinel-store" dbms="postgresql">
+    <createView viewName="V_OUTCOME_EXPORT" replaceIfExists="true">
+      SELECT O.MESSAGE_ID AS "messageId",
+             CASE WHEN O.RECORD_INDEX IS NULL THEN '*' ELSE CAST(O.RECORD_INDEX AS VARCHAR(20)) END AS "recordIndex",
+             O.EVENT_KEY AS "eventKey",
+             O.OUTCOME AS "outcome",
+             O.REASON_CODE AS "reasonCode",
+             O.CREATED_TS AS "createdTs"
+      FROM OUTCOME_LOG O
+    </createView>
+    <createView viewName="V_STATE_EXPORT" replaceIfExists="true">
+      SELECT C.EVENT_KEY AS "eventKey",
+             C.WORKFLOW_CODE AS "workflowCode",
+             C.STATUS AS "status",
+             CASE WHEN C.IS_CLOSED THEN 'True' ELSE 'False' END AS "closed",
+             C.VERSION_NO AS "versions",
+             C.LAST_MODIFIED AS "lastModified"
+      FROM CONTROL_EVENT C
+    </createView>
+    <createView viewName="V_HOSPITAL_EXPORT" replaceIfExists="true">
+      SELECT H.MESSAGE_ID AS "messageId",
+             CASE WHEN H.RECORD_INDEX IS NULL THEN '*' ELSE CAST(H.RECORD_INDEX AS VARCHAR(20)) END AS "recordIndex",
+             H.EVENT_KEY AS "eventKey",
+             H.FAILURE_CLASS AS "failureClass",
+             H.REASON_CODE AS "reasonCode",
+             H.CASE_STATE AS "caseState",
+             COALESCE(H.REPLAY_OUTCOME, '') AS "replayOutcome"
+      FROM HOSPITAL_CASE H
+    </createView>
+  </changeSet>
+  <changeSet id="007-export-views-oracle" author="sentinel-store" dbms="oracle">
+    <createView viewName="V_OUTCOME_EXPORT" replaceIfExists="true">
+      SELECT O.MESSAGE_ID AS "messageId",
+             CASE WHEN O.RECORD_INDEX IS NULL THEN '*' ELSE CAST(O.RECORD_INDEX AS VARCHAR2(20)) END AS "recordIndex",
+             O.EVENT_KEY AS "eventKey",
+             O.OUTCOME AS "outcome",
+             O.REASON_CODE AS "reasonCode",
+             O.CREATED_TS AS "createdTs"
+      FROM OUTCOME_LOG O
+    </createView>
+    <createView viewName="V_STATE_EXPORT" replaceIfExists="true">
+      SELECT C.EVENT_KEY AS "eventKey",
+             C.WORKFLOW_CODE AS "workflowCode",
+             C.STATUS AS "status",
+             CASE WHEN C.IS_CLOSED THEN 'True' ELSE 'False' END AS "closed",
+             C.VERSION_NO AS "versions",
+             C.LAST_MODIFIED AS "lastModified"
+      FROM CONTROL_EVENT C
+    </createView>
+    <createView viewName="V_HOSPITAL_EXPORT" replaceIfExists="true">
+      SELECT H.MESSAGE_ID AS "messageId",
+             CASE WHEN H.RECORD_INDEX IS NULL THEN '*' ELSE CAST(H.RECORD_INDEX AS VARCHAR2(20)) END AS "recordIndex",
+             H.EVENT_KEY AS "eventKey",
+             H.FAILURE_CLASS AS "failureClass",
+             H.REASON_CODE AS "reasonCode",
+             H.CASE_STATE AS "caseState",
+             COALESCE(H.REPLAY_OUTCOME, '') AS "replayOutcome"
+      FROM HOSPITAL_CASE H
+    </createView>
+  </changeSet>
+</databaseChangeLog>

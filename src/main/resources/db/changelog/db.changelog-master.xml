@@ -1,0 +1,79 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<databaseChangeLog xmlns="http://www.liquibase.org/xml/ns/dbchangelog"
+                   xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+                   xsi:schemaLocation="http://www.liquibase.org/xml/ns/dbchangelog http://www.liquibase.org/xml/ns/dbchangelog/dbchangelog-4.26.xsd">
+  <changeSet id="001-dimensions" author="sentinel-store">
+    <createTable tableName="DIM_MODEL">
+      <column name="MODEL_KEY" type="BIGINT" autoIncrement="true"><constraints primaryKey="true" primaryKeyName="PK_DIM_MODEL" nullable="false"/></column>
+      <column name="MODEL_CODE" type="VARCHAR(32)"><constraints nullable="false" unique="true" uniqueConstraintName="UK_DIM_MODEL_CODE"/></column>
+    </createTable>
+    <createTable tableName="DIM_WORKFLOW">
+      <column name="WORKFLOW_KEY" type="BIGINT" autoIncrement="true"><constraints primaryKey="true" primaryKeyName="PK_DIM_WORKFLOW" nullable="false"/></column>
+      <column name="WORKFLOW_CODE" type="VARCHAR(64)"><constraints nullable="false" unique="true" uniqueConstraintName="UK_DIM_WORKFLOW_CODE"/></column>
+    </createTable>
+    <createTable tableName="DIM_SOURCE">
+      <column name="SOURCE_KEY" type="BIGINT" autoIncrement="true"><constraints primaryKey="true" primaryKeyName="PK_DIM_SOURCE" nullable="false"/></column>
+      <column name="SOURCE_CODE" type="VARCHAR(32)"><constraints nullable="false" unique="true" uniqueConstraintName="UK_DIM_SOURCE_CODE"/></column>
+    </createTable>
+    <createTable tableName="DIM_ACTION">
+      <column name="ACTION_KEY" type="BIGINT" autoIncrement="true"><constraints primaryKey="true" primaryKeyName="PK_DIM_ACTION" nullable="false"/></column>
+      <column name="ACTION_CODE" type="VARCHAR(16)"><constraints nullable="false" unique="true" uniqueConstraintName="UK_DIM_ACTION_CODE"/></column>
+    </createTable>
+    <createTable tableName="DIM_PRIORITY">
+      <column name="PRIORITY_KEY" type="BIGINT" autoIncrement="true"><constraints primaryKey="true" primaryKeyName="PK_DIM_PRIORITY" nullable="false"/></column>
+      <column name="PRIORITY_CODE" type="VARCHAR(16)"><constraints nullable="false" unique="true" uniqueConstraintName="UK_DIM_PRIORITY_CODE"/></column>
+    </createTable>
+    <createTable tableName="DIM_CONTRACT_VERSION">
+      <column name="CONTRACT_VERSION_KEY" type="BIGINT" autoIncrement="true"><constraints primaryKey="true" primaryKeyName="PK_DIM_CONTRACT_VERSION" nullable="false"/></column>
+      <column name="VERSION_CODE" type="VARCHAR(16)"><constraints nullable="false" unique="true" uniqueConstraintName="UK_DIM_CONTRACT_VERSION"/></column>
+    </createTable>
+    <createTable tableName="DIM_DATE">
+      <column name="DATE_KEY" type="BIGINT" autoIncrement="true"><constraints primaryKey="true" primaryKeyName="PK_DIM_DATE" nullable="false"/></column>
+      <column name="CALENDAR_DATE" type="DATE"><constraints nullable="false" unique="true" uniqueConstraintName="UK_DIM_DATE_VALUE"/></column>
+      <column name="YEAR_NUMBER" type="INTEGER"><constraints nullable="false"/></column>
+      <column name="MONTH_NUMBER" type="INTEGER"><constraints nullable="false"/></column>
+      <column name="DAY_NUMBER" type="INTEGER"><constraints nullable="false"/></column>
+    </createTable>
+    <createTable tableName="DIM_PERSON">
+      <column name="PERSON_KEY" type="BIGINT" autoIncrement="true"><constraints primaryKey="true" primaryKeyName="PK_DIM_PERSON" nullable="false"/></column>
+      <column name="UID" type="VARCHAR(20)"><constraints nullable="false" unique="true" uniqueConstraintName="UK_DIM_PERSON_UID"/></column>
+      <column name="NAME" type="VARCHAR(200)"><constraints nullable="false"/></column>
+      <column name="DESK" type="VARCHAR(100)"><constraints nullable="false"/></column>
+      <column name="REGION" type="VARCHAR(16)"><constraints nullable="false"/></column>
+      <column name="ACTIVE" type="BOOLEAN"><constraints nullable="false"/></column>
+    </createTable>
+  </changeSet>
+
+  <changeSet id="002-seed-code-dimensions" author="sentinel-store">
+    <insert tableName="DIM_MODEL"><column name="MODEL_CODE" value="M-SIGN"/></insert>
+    <insert tableName="DIM_MODEL"><column name="MODEL_CODE" value="M-ALERT"/></insert>
+    <insert tableName="DIM_MODEL"><column name="MODEL_CODE" value="M-BREACH"/></insert>
+
+    <insert tableName="DIM_WORKFLOW"><column name="WORKFLOW_CODE" value="PNL_SIGNOFF"/></insert>
+    <insert tableName="DIM_WORKFLOW"><column name="WORKFLOW_CODE" value="TRADE_AMEND"/></insert>
+    <insert tableName="DIM_WORKFLOW"><column name="WORKFLOW_CODE" value="COMMS_ALERT"/></insert>
+    <insert tableName="DIM_WORKFLOW"><column name="WORKFLOW_CODE" value="MANDATE_BREACH"/></insert>
+
+    <insert tableName="DIM_SOURCE"><column name="SOURCE_CODE" value="LEDGERONE"/></insert>
+    <insert tableName="DIM_SOURCE"><column name="SOURCE_CODE" value="TRADEFIX"/></insert>
+    <insert tableName="DIM_SOURCE"><column name="SOURCE_CODE" value="WATCHTOWER"/></insert>
+    <insert tableName="DIM_SOURCE"><column name="SOURCE_CODE" value="LIMITGUARD"/></insert>
+
+    <insert tableName="DIM_ACTION"><column name="ACTION_CODE" value="CREATE"/></insert>
+    <insert tableName="DIM_ACTION"><column name="ACTION_CODE" value="UPDATE"/></insert>
+    <insert tableName="DIM_ACTION"><column name="ACTION_CODE" value="CLOSE"/></insert>
+
+    <insert tableName="DIM_PRIORITY"><column name="PRIORITY_CODE" value="Low"/></insert>
+    <insert tableName="DIM_PRIORITY"><column name="PRIORITY_CODE" value="Medium"/></insert>
+    <insert tableName="DIM_PRIORITY"><column name="PRIORITY_CODE" value="High"/></insert>
+    <insert tableName="DIM_PRIORITY"><column name="PRIORITY_CODE" value="Critical"/></insert>
+
+    <insert tableName="DIM_CONTRACT_VERSION"><column name="VERSION_CODE" value="1.0"/></insert>
+  </changeSet>
+  <include file="003-feed-record.xml" relativeToChangelogFile="true"/>
+  <include file="004-workflow-progress.xml" relativeToChangelogFile="true"/>
+  <include file="005-outcome-hospital.xml" relativeToChangelogFile="true"/>
+  <include file="006-case-routing.xml" relativeToChangelogFile="true"/>
+  <include file="007-export-views.xml" relativeToChangelogFile="true"/>
+  <include file="008-dlq-outbox.xml" relativeToChangelogFile="true"/>
+</databaseChangeLog>

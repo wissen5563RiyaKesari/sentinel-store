@@ -1,0 +1,98 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<databaseChangeLog xmlns="http://www.liquibase.org/xml/ns/dbchangelog"
+                   xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+                   xsi:schemaLocation="http://www.liquibase.org/xml/ns/dbchangelog http://www.liquibase.org/xml/ns/dbchangelog/dbchangelog-4.26.xsd">
+  <changeSet id="003-feed-record" author="sentinel-store">
+    <createTable tableName="FACT_FEED_RECORD">
+      <column name="FACT_KEY" type="BIGINT" autoIncrement="true"><constraints primaryKey="true" primaryKeyName="PK_FACT_FEED_RECORD" nullable="false"/></column>
+      <column name="MESSAGE_ID" type="VARCHAR(100)"/>
+      <column name="RECORD_INDEX" type="INTEGER"><constraints nullable="false"/></column>
+      <column name="EVENT_KEY" type="VARCHAR(64)"/>
+      <column name="VERSION_NO" type="INTEGER"><constraints nullable="false"/></column>
+      <column name="IS_LATEST" type="BOOLEAN"><constraints nullable="false"/></column>
+      <column name="MODEL_KEY" type="BIGINT"/>
+      <column name="WORKFLOW_KEY" type="BIGINT"/>
+      <column name="SOURCE_KEY" type="BIGINT"/>
+      <column name="ACTION_KEY" type="BIGINT"/>
+      <column name="PRIORITY_KEY" type="BIGINT"/>
+      <column name="CONTRACT_VERSION_KEY" type="BIGINT"/>
+      <column name="BUSINESS_DATE_KEY" type="BIGINT"/>
+      <column name="EVENT_DATE" type="DATE"/>
+      <column name="STATUS" type="VARCHAR(50)"/>
+      <column name="COMMENTS" type="VARCHAR(1000)"/>
+      <column name="LAST_MODIFIED" type="TIMESTAMP WITH TIME ZONE"/>
+      <column name="RECEIVED_TS" type="TIMESTAMP WITH TIME ZONE"><constraints nullable="false"/></column>
+      <column name="VALIDATION_FLAG" type="BOOLEAN"><constraints nullable="false"/></column>
+      <column name="REASON_CODE" type="VARCHAR(255)"/>
+      <column name="KAFKA_TOPIC" type="VARCHAR(249)"/>
+      <column name="KAFKA_PARTITION" type="INTEGER"/>
+      <column name="PARTITION_OFFSET" type="BIGINT"/>
+      <column name="RAW_FILE_PATH" type="VARCHAR(1000)"/>
+    </createTable>
+    <addUniqueConstraint tableName="FACT_FEED_RECORD" columnNames="MESSAGE_ID, RECORD_INDEX, VERSION_NO" constraintName="UK_FACT_MSG_REC_VER"/>
+    <createIndex tableName="FACT_FEED_RECORD" indexName="IX_FACT_EVENT_LATEST"><column name="EVENT_KEY"/><column name="IS_LATEST"/></createIndex>
+    <createIndex tableName="FACT_FEED_RECORD" indexName="IX_FACT_WORKFLOW_DATE"><column name="WORKFLOW_KEY"/><column name="BUSINESS_DATE_KEY"/></createIndex>
+    <createIndex tableName="FACT_FEED_RECORD" indexName="IX_FACT_VALID_RECEIVED"><column name="VALIDATION_FLAG"/><column name="RECEIVED_TS"/></createIndex>
+    <addForeignKeyConstraint baseTableName="FACT_FEED_RECORD" baseColumnNames="MODEL_KEY" referencedTableName="DIM_MODEL" referencedColumnNames="MODEL_KEY" constraintName="FK_FACT_MODEL"/>
+    <addForeignKeyConstraint baseTableName="FACT_FEED_RECORD" baseColumnNames="WORKFLOW_KEY" referencedTableName="DIM_WORKFLOW" referencedColumnNames="WORKFLOW_KEY" constraintName="FK_FACT_WORKFLOW"/>
+    <addForeignKeyConstraint baseTableName="FACT_FEED_RECORD" baseColumnNames="SOURCE_KEY" referencedTableName="DIM_SOURCE" referencedColumnNames="SOURCE_KEY" constraintName="FK_FACT_SOURCE"/>
+    <addForeignKeyConstraint baseTableName="FACT_FEED_RECORD" baseColumnNames="ACTION_KEY" referencedTableName="DIM_ACTION" referencedColumnNames="ACTION_KEY" constraintName="FK_FACT_ACTION"/>
+    <addForeignKeyConstraint baseTableName="FACT_FEED_RECORD" baseColumnNames="PRIORITY_KEY" referencedTableName="DIM_PRIORITY" referencedColumnNames="PRIORITY_KEY" constraintName="FK_FACT_PRIORITY"/>
+    <addForeignKeyConstraint baseTableName="FACT_FEED_RECORD" baseColumnNames="CONTRACT_VERSION_KEY" referencedTableName="DIM_CONTRACT_VERSION" referencedColumnNames="CONTRACT_VERSION_KEY" constraintName="FK_FACT_CONTRACT"/>
+    <addForeignKeyConstraint baseTableName="FACT_FEED_RECORD" baseColumnNames="BUSINESS_DATE_KEY" referencedTableName="DIM_DATE" referencedColumnNames="DATE_KEY" constraintName="FK_FACT_DATE"/>
+
+    <createTable tableName="DTL_SIGN">
+      <column name="FACT_KEY" type="BIGINT"><constraints primaryKey="true" primaryKeyName="PK_DTL_SIGN" nullable="false"/></column>
+      <column name="CONTROL_TYPE" type="VARCHAR(20)"/><column name="BOOK_OR_GROUP" type="VARCHAR(50)"/>
+      <column name="BUSINESS_LINE" type="VARCHAR(32)"/><column name="OWNER_UID" type="VARCHAR(20)"/>
+      <column name="OWNER_PERSON_KEY" type="BIGINT"/><column name="OWNER_NAME" type="VARCHAR(200)"/>
+      <column name="REGION" type="VARCHAR(16)"/><column name="NOTIONAL_EUR" type="DECIMAL(38,10)"/><column name="CURRENCY" type="VARCHAR(3)"/>
+    </createTable>
+    <addForeignKeyConstraint baseTableName="DTL_SIGN" baseColumnNames="FACT_KEY" referencedTableName="FACT_FEED_RECORD" referencedColumnNames="FACT_KEY" constraintName="FK_SIGN_FACT"/>
+    <addForeignKeyConstraint baseTableName="DTL_SIGN" baseColumnNames="OWNER_PERSON_KEY" referencedTableName="DIM_PERSON" referencedColumnNames="PERSON_KEY" constraintName="FK_SIGN_OWNER"/>
+
+    <createTable tableName="DTL_ALERT">
+      <column name="FACT_KEY" type="BIGINT"><constraints primaryKey="true" primaryKeyName="PK_DTL_ALERT" nullable="false"/></column>
+      <column name="ALERT_TYPE" type="VARCHAR(20)"/><column name="ESCALATED_TO" type="VARCHAR(50)"/>
+      <column name="REVIEWER_UID" type="VARCHAR(20)"/><column name="REVIEWER_PERSON_KEY" type="BIGINT"/><column name="POLICY_CODE" type="VARCHAR(20)"/>
+    </createTable>
+    <addForeignKeyConstraint baseTableName="DTL_ALERT" baseColumnNames="FACT_KEY" referencedTableName="FACT_FEED_RECORD" referencedColumnNames="FACT_KEY" constraintName="FK_ALERT_FACT"/>
+    <addForeignKeyConstraint baseTableName="DTL_ALERT" baseColumnNames="REVIEWER_PERSON_KEY" referencedTableName="DIM_PERSON" referencedColumnNames="PERSON_KEY" constraintName="FK_ALERT_REVIEWER"/>
+
+    <createTable tableName="DTL_BREACH">
+      <column name="FACT_KEY" type="BIGINT"><constraints primaryKey="true" primaryKeyName="PK_DTL_BREACH" nullable="false"/></column>
+      <column name="DESK_FAMILY" type="VARCHAR(32)"/><column name="BREACH_TYPE" type="VARCHAR(32)"/>
+      <column name="BOOK_CODE" type="VARCHAR(20)"/><column name="BREACH_VALUE" type="DECIMAL(38,10)"/>
+      <column name="LIMIT_VALUE" type="DECIMAL(38,10)"/><column name="STRATEGY_OWNER_UID" type="VARCHAR(20)"/>
+      <column name="STRATEGY_OWNER_PERSON_KEY" type="BIGINT"/><column name="IS_TECHNICAL" type="BOOLEAN"/><column name="CURRENCY" type="VARCHAR(3)"/>
+    </createTable>
+    <addForeignKeyConstraint baseTableName="DTL_BREACH" baseColumnNames="FACT_KEY" referencedTableName="FACT_FEED_RECORD" referencedColumnNames="FACT_KEY" constraintName="FK_BREACH_FACT"/>
+    <addForeignKeyConstraint baseTableName="DTL_BREACH" baseColumnNames="STRATEGY_OWNER_PERSON_KEY" referencedTableName="DIM_PERSON" referencedColumnNames="PERSON_KEY" constraintName="FK_BREACH_OWNER"/>
+
+    <createTable tableName="CHILD_ALERT_SUBJECT">
+      <column name="FACT_KEY" type="BIGINT"><constraints nullable="false"/></column>
+      <column name="POSITION_NO" type="INTEGER"><constraints nullable="false"/></column>
+      <column name="SUBJECT_UID" type="VARCHAR(20)"/><column name="SUBJECT_PERSON_KEY" type="BIGINT"/>
+    </createTable>
+    <addPrimaryKey tableName="CHILD_ALERT_SUBJECT" columnNames="FACT_KEY, POSITION_NO" constraintName="PK_ALERT_SUBJECT"/>
+    <addForeignKeyConstraint baseTableName="CHILD_ALERT_SUBJECT" baseColumnNames="FACT_KEY" referencedTableName="FACT_FEED_RECORD" referencedColumnNames="FACT_KEY" constraintName="FK_SUBJECT_FACT"/>
+    <addForeignKeyConstraint baseTableName="CHILD_ALERT_SUBJECT" baseColumnNames="SUBJECT_PERSON_KEY" referencedTableName="DIM_PERSON" referencedColumnNames="PERSON_KEY" constraintName="FK_SUBJECT_PERSON"/>
+
+    <createTable tableName="CHILD_BREACH_LIMIT">
+      <column name="FACT_KEY" type="BIGINT"><constraints nullable="false"/></column>
+      <column name="POSITION_NO" type="INTEGER"><constraints nullable="false"/></column>
+      <column name="LIMIT_NAME" type="VARCHAR(200)"/><column name="RISK_TYPE" type="VARCHAR(100)"/>
+      <column name="LIMIT_LEVEL" type="VARCHAR(100)"/><column name="CURRENCY" type="VARCHAR(3)"/>
+    </createTable>
+    <addPrimaryKey tableName="CHILD_BREACH_LIMIT" columnNames="FACT_KEY, POSITION_NO" constraintName="PK_BREACH_LIMIT"/>
+    <addForeignKeyConstraint baseTableName="CHILD_BREACH_LIMIT" baseColumnNames="FACT_KEY" referencedTableName="FACT_FEED_RECORD" referencedColumnNames="FACT_KEY" constraintName="FK_LIMIT_FACT"/>
+
+    <createTable tableName="FACT_EXTRA_FIELD">
+      <column name="FACT_KEY" type="BIGINT"><constraints nullable="false"/></column>
+      <column name="FIELD_NAME" type="VARCHAR(255)"><constraints nullable="false"/></column>
+      <column name="VALUE_STR" type="VARCHAR(4000)"/><column name="VALUE_NUM" type="DECIMAL(38,10)"/><column name="VALUE_DATE" type="DATE"/>
+    </createTable>
+    <addPrimaryKey tableName="FACT_EXTRA_FIELD" columnNames="FACT_KEY, FIELD_NAME" constraintName="PK_FACT_EXTRA_FIELD"/>
+    <addForeignKeyConstraint baseTableName="FACT_EXTRA_FIELD" baseColumnNames="FACT_KEY" referencedTableName="FACT_FEED_RECORD" referencedColumnNames="FACT_KEY" constraintName="FK_EXTRA_FACT"/>
+  </changeSet>
+</databaseChangeLog>

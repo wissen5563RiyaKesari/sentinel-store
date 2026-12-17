@@ -1,0 +1,20 @@
+ruleId,layer,appliesTo,field,rule,reasonCode,outcome,hospitalFailureClass
+V1,Envelope,all,header,Valid JSON; all header fields present; recordCount equals number of records,ENV_NOT_JSON / ENV_INVALID,Whole message to Hospital,VALIDATION
+V2,Contract version,all,header.contractVersion,Only 1.0 is supported,CONTRACT_UNSUPPORTED,Whole message to Hospital,VALIDATION
+V3,Model and workflow,all,header.modelCode + workflowCode,"Pair must be M-SIGN/PNL_SIGNOFF, M-SIGN/TRADE_AMEND, M-ALERT/COMMS_ALERT or M-BREACH/MANDATE_BREACH",MODEL_WORKFLOW_MISMATCH,Whole message to Hospital,VALIDATION
+V4,Delivery,all,header.messageId,A messageId already processed is ignored (redelivery),DUPLICATE_DELIVERY_IGNORED,"Ignore, log, no case",
+V5,Schema,all,"common.*, mandatory.*","Required fields, enums, lengths and types per the schema",SCHEMA_MISSING:<path> / SCHEMA_ENUM:<path> / SCHEMA_EMPTY:<path> / SCHEMA_LENGTH:<path>,Record to Hospital,VALIDATION
+V6,Duplicate key in message,all,common.eventKey,An eventKey may appear only once per message,DUP_KEY_IN_MESSAGE,Second record to Hospital,VALIDATION
+RULE_SIGN_01,Source rule,PNL_SIGNOFF,mandatory.controlType,Must be SIGN_OFF,RULE_SIGN_01,Record to Hospital,VALIDATION
+RULE_SIGN_02,Source rule,TRADE_AMEND,mandatory.notionalEur,Required when controlType is CANCEL or AMEND,RULE_SIGN_02,Record to Hospital,VALIDATION
+RULE_SIGN_03,Source rule,TRADE_AMEND,mandatory.notionalEur,Must not be negative,RULE_SIGN_03,Record to Hospital,VALIDATION
+RULE_ALERT_01,Source rule,COMMS_ALERT,mandatory.escalatedTo,Alerts must never be escalated to HR,RULE_ALERT_01,Record to Hospital,VALIDATION
+RULE_BREACH_01,Source rule,MANDATE_BREACH,mandatory.breachValue,"breachValue must exceed limitValue, otherwise it is not a breach",RULE_BREACH_01,Record to Hospital (expected: discard),VALIDATION
+RULE_BREACH_02,Source rule,MANDATE_BREACH,mandatory.currency,Required when deskFamily is RATES,RULE_BREACH_02,Record to Hospital,VALIDATION
+A1,Action,all,common.action,CREATE for a key that already exists is ignored (source replay),CREATE_EXISTING_IGNORED,"Ignore, log, no case",
+A2,Action,all,common.action,UPDATE or CLOSE for an unknown key,NO_OPEN_EVENT,Record to Hospital,BUSINESS_RULE
+A3,Version order,all,common.lastModified,A version not newer than the stored one is ignored,STALE_IGNORED,"Ignore, log, no case",
+A4,Action,all,common.action,Any change to a closed event,EVENT_CLOSED,Record to Hospital,BUSINESS_RULE
+R1,Referential,"M-SIGN, M-ALERT, M-BREACH",ownerUid / reviewerUid / strategyOwnerUid,The person must exist in the directory,UNKNOWN_UID:<field>,Record waits in the Hospital; replays automatically when the directory gains the user,REFERENTIAL
+P1,Protected field,MANDATE_BREACH,mandatory.isTechnical,Set at creation and owned by Sentinel afterwards; a source update must not change it,PROTECTED_FIELD_IGNORED:isTechnical,"Accept the update, ignore that field, log a warning",
+T1,Transient,all,(infrastructure),Database or downstream unavailable,TRANSIENT_RETRIES_EXHAUSTED,"Retry via sentinel.feed.retry with backoff 2 s, 5 s, 10 s, 20 s, 40 s (practice values); case opens after the 5th failure",TRANSIENT

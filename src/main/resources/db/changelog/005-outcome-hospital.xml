@@ -1,0 +1,62 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<databaseChangeLog xmlns="http://www.liquibase.org/xml/ns/dbchangelog"
+                   xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+                   xsi:schemaLocation="http://www.liquibase.org/xml/ns/dbchangelog http://www.liquibase.org/xml/ns/dbchangelog/dbchangelog-4.26.xsd">
+  <changeSet id="005-outcome-hospital" author="sentinel-store">
+    <createTable tableName="OUTCOME_LOG">
+      <column name="OUTCOME_KEY" type="BIGINT" autoIncrement="true"><constraints primaryKey="true" primaryKeyName="PK_OUTCOME_LOG" nullable="false"/></column>
+      <column name="MESSAGE_ID" type="VARCHAR(100)"><constraints nullable="false"/></column>
+      <column name="RECORD_INDEX" type="INTEGER"/>
+      <column name="EVENT_KEY" type="VARCHAR(64)"/>
+      <column name="FACT_KEY" type="BIGINT"/>
+      <column name="OUTCOME" type="VARCHAR(40)"><constraints nullable="false"/></column>
+      <column name="REASON_CODE" type="VARCHAR(255)"/>
+      <column name="SOURCE_SYSTEM" type="VARCHAR(32)"/>
+      <column name="WORKFLOW_CODE" type="VARCHAR(64)"/>
+      <column name="KAFKA_TOPIC" type="VARCHAR(249)"/>
+      <column name="KAFKA_PARTITION" type="INTEGER"/>
+      <column name="PARTITION_OFFSET" type="BIGINT"/>
+      <column name="CREATED_TS" type="TIMESTAMP WITH TIME ZONE"><constraints nullable="false"/></column>
+    </createTable>
+    <addForeignKeyConstraint baseTableName="OUTCOME_LOG" baseColumnNames="FACT_KEY" referencedTableName="FACT_FEED_RECORD" referencedColumnNames="FACT_KEY" constraintName="FK_OUTCOME_FACT"/>
+    <createIndex tableName="OUTCOME_LOG" indexName="IX_OUTCOME_MESSAGE"><column name="MESSAGE_ID"/><column name="RECORD_INDEX"/></createIndex>
+
+    <createTable tableName="HOSPITAL_CASE">
+      <column name="CASE_ID" type="VARCHAR(36)"><constraints primaryKey="true" primaryKeyName="PK_HOSPITAL_CASE" nullable="false"/></column>
+      <column name="FACT_KEY" type="BIGINT"/>
+      <column name="MESSAGE_ID" type="VARCHAR(100)"><constraints nullable="false"/></column>
+      <column name="RECORD_INDEX" type="INTEGER"/>
+      <column name="EVENT_KEY" type="VARCHAR(64)"/>
+      <column name="FAILURE_CLASS" type="VARCHAR(20)"><constraints nullable="false"/></column>
+      <column name="REASON_CODE" type="VARCHAR(255)"><constraints nullable="false"/></column>
+      <column name="CASE_STATE" type="VARCHAR(20)"><constraints nullable="false"/></column>
+      <column name="WAITING_REFERENCE" type="BOOLEAN"><constraints nullable="false"/></column>
+      <column name="ASSIGNEE" type="VARCHAR(100)"/>
+      <column name="DIAGNOSIS" type="VARCHAR(1000)"/>
+      <column name="EDITED_PAYLOAD_PATH" type="VARCHAR(1000)"/>
+      <column name="RAW_FILE_PATH" type="VARCHAR(1000)"/>
+      <column name="REPLAY_TS" type="TIMESTAMP WITH TIME ZONE"/>
+      <column name="REPLAY_OUTCOME" type="VARCHAR(40)"/>
+      <column name="KAFKA_TOPIC" type="VARCHAR(249)"/>
+      <column name="KAFKA_PARTITION" type="INTEGER"/>
+      <column name="PARTITION_OFFSET" type="BIGINT"/>
+      <column name="CREATED_TS" type="TIMESTAMP WITH TIME ZONE"><constraints nullable="false"/></column>
+    </createTable>
+    <addForeignKeyConstraint baseTableName="HOSPITAL_CASE" baseColumnNames="FACT_KEY" referencedTableName="FACT_FEED_RECORD" referencedColumnNames="FACT_KEY" constraintName="FK_CASE_FACT"/>
+    <createIndex tableName="HOSPITAL_CASE" indexName="IX_CASE_MESSAGE"><column name="MESSAGE_ID"/><column name="RECORD_INDEX"/></createIndex>
+    <createIndex tableName="HOSPITAL_CASE" indexName="IX_CASE_STATE_CREATED"><column name="CASE_STATE"/><column name="CREATED_TS"/></createIndex>
+    <sql>ALTER TABLE HOSPITAL_CASE ADD CONSTRAINT CK_CASE_FAILURE_CLASS CHECK (FAILURE_CLASS IN ('VALIDATION', 'BUSINESS_RULE', 'REFERENTIAL', 'TRANSIENT'))</sql>
+
+    <createTable tableName="HOSPITAL_CASE_EVENT">
+      <column name="EVENT_ID" type="BIGINT" autoIncrement="true"><constraints primaryKey="true" primaryKeyName="PK_HOSPITAL_CASE_EVENT" nullable="false"/></column>
+      <column name="CASE_ID" type="VARCHAR(36)"><constraints nullable="false"/></column>
+      <column name="ACTOR" type="VARCHAR(100)"><constraints nullable="false"/></column>
+      <column name="EVENT_TS" type="TIMESTAMP WITH TIME ZONE"><constraints nullable="false"/></column>
+      <column name="ACTION" type="VARCHAR(50)"><constraints nullable="false"/></column>
+      <column name="BEFORE_VALUE" type="VARCHAR(1000)"/>
+      <column name="AFTER_VALUE" type="VARCHAR(1000)"/>
+    </createTable>
+    <addForeignKeyConstraint baseTableName="HOSPITAL_CASE_EVENT" baseColumnNames="CASE_ID" referencedTableName="HOSPITAL_CASE" referencedColumnNames="CASE_ID" constraintName="FK_CASE_EVENT_CASE"/>
+    <createIndex tableName="HOSPITAL_CASE_EVENT" indexName="IX_CASE_EVENT_CASE"><column name="CASE_ID"/><column name="EVENT_ID"/></createIndex>
+  </changeSet>
+</databaseChangeLog>

@@ -1,0 +1,36 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<databaseChangeLog xmlns="http://www.liquibase.org/xml/ns/dbchangelog"
+                   xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+                   xsi:schemaLocation="http://www.liquibase.org/xml/ns/dbchangelog http://www.liquibase.org/xml/ns/dbchangelog/dbchangelog-4.26.xsd">
+  <changeSet id="004-workflow-progress" author="sentinel-store">
+    <createTable tableName="CONTROL_EVENT">
+      <column name="EVENT_KEY" type="VARCHAR(64)"><constraints primaryKey="true" primaryKeyName="PK_CONTROL_EVENT" nullable="false"/></column>
+      <column name="MODEL_CODE" type="VARCHAR(32)"><constraints nullable="false"/></column>
+      <column name="WORKFLOW_CODE" type="VARCHAR(64)"><constraints nullable="false"/></column>
+      <column name="STATUS" type="VARCHAR(50)"><constraints nullable="false"/></column>
+      <column name="OWNER_UID" type="VARCHAR(20)"/>
+      <column name="VERSION_NO" type="INTEGER"><constraints nullable="false"/></column>
+      <column name="LAST_MODIFIED" type="TIMESTAMP WITH TIME ZONE"><constraints nullable="false"/></column>
+      <column name="IS_CLOSED" type="BOOLEAN"><constraints nullable="false"/></column>
+      <column name="IS_TECHNICAL" type="BOOLEAN"/>
+      <column name="LATEST_FACT_KEY" type="BIGINT"/>
+    </createTable>
+    <addForeignKeyConstraint baseTableName="CONTROL_EVENT" baseColumnNames="LATEST_FACT_KEY" referencedTableName="FACT_FEED_RECORD" referencedColumnNames="FACT_KEY" constraintName="FK_CONTROL_LATEST_FACT"/>
+
+    <createTable tableName="PROCESSED_MESSAGE">
+      <column name="IDENTITY_TYPE" type="VARCHAR(20)"><constraints nullable="false"/></column>
+      <column name="IDENTITY_VALUE" type="VARCHAR(100)"><constraints nullable="false"/></column>
+      <column name="RECORD_COUNT" type="INTEGER"><constraints nullable="false"/></column>
+      <column name="IS_COMPLETE" type="BOOLEAN"><constraints nullable="false"/></column>
+    </createTable>
+    <addPrimaryKey tableName="PROCESSED_MESSAGE" columnNames="IDENTITY_TYPE, IDENTITY_VALUE" constraintName="PK_PROCESSED_MESSAGE"/>
+
+    <createTable tableName="PROCESSED_RECORD">
+      <column name="IDENTITY_TYPE" type="VARCHAR(20)"><constraints nullable="false"/></column>
+      <column name="IDENTITY_VALUE" type="VARCHAR(100)"><constraints nullable="false"/></column>
+      <column name="RECORD_INDEX" type="INTEGER"><constraints nullable="false"/></column>
+    </createTable>
+    <addPrimaryKey tableName="PROCESSED_RECORD" columnNames="IDENTITY_TYPE, IDENTITY_VALUE, RECORD_INDEX" constraintName="PK_PROCESSED_RECORD"/>
+    <addForeignKeyConstraint baseTableName="PROCESSED_RECORD" baseColumnNames="IDENTITY_TYPE, IDENTITY_VALUE" referencedTableName="PROCESSED_MESSAGE" referencedColumnNames="IDENTITY_TYPE, IDENTITY_VALUE" constraintName="FK_RECORD_MESSAGE"/>
+  </changeSet>
+</databaseChangeLog>
